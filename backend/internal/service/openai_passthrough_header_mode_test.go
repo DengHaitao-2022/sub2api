@@ -2,7 +2,12 @@ package service
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/gin-gonic/gin"
 )
 
 func TestOpenAIPassthroughBlockedRequestHeader(t *testing.T) {
@@ -30,6 +35,64 @@ func TestOpenAIPassthroughBlockedRequestHeader(t *testing.T) {
 	for _, k := range allowed {
 		if isOpenAIPassthroughBlockedRequestHeader(k) {
 			t.Errorf("%q 应在 denylist 模式下放行", k)
+		}
+	}
+}
+
+func TestOpenAIPassthroughConnectionHeaders(t *testing.T) {
+	h := http.Header{
+		"Connection": {"keep-alive, X-Hop-Secret", " X-Codex-Turn-Metadata , "},
+		"connection": {"X-Other-Hop"},
+	}
+	blocked := openAIPassthroughConnectionHeaders(h)
+	for _, name := range []string{"keep-alive", "x-hop-secret", "x-codex-turn-metadata", "x-other-hop"} {
+		if !blocked[name] {
+			t.Errorf("Connection token %q was not excluded", name)
+		}
+	}
+	if blocked["x-client-request-id"] || blocked[""] {
+		t.Fatal("Connection token filtering must not exclude unrelated or empty names")
+	}
+	if len(openAIPassthroughConnectionHeaders(nil)) != 0 {
+		t.Fatal("nil headers must produce no connection exclusions")
+	}
+}
+
+func TestOpenAIPassthroughBuildersStripConnectionHeaders(t *testing.T) {
+	for _, mode := range []string{"allowlist", "denylist"} {
+		for _, images := range []bool{false, true} {
+			t.Run(mode+map[bool]string{false: "/responses", true: "/images"}[images], func(t *testing.T) {
+				c, _ := gin.CreateTestContext(httptest.NewRecorder())
+				c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+				c.Request.Header.Set("Connection", "X-Hop-Secret, X-Codex-Turn-Metadata")
+				c.Request.Header.Set("X-Hop-Secret", "never-forward")
+				c.Request.Header.Set("X-Codex-Turn-Metadata", "never-forward")
+				c.Request.Header.Set("X-Client-Request-Id", "keep-me")
+				c.Request.Header.Set("Authorization", "Bearer inbound-secret")
+				s := &OpenAIGatewayService{cfg: &config.Config{Gateway: config.GatewayConfig{OpenAIPassthroughHeaderMode: mode}}}
+				account := &Account{ID: 1, Platform: PlatformOpenAI, Type: AccountTypeAPIKey}
+				var req *http.Request
+				var err error
+				if images {
+					req, err = s.buildOpenAIImagesRequest(context.Background(), c, account, []byte(`{"model":"gpt-image-1"}`), "application/json", "upstream-secret", openAIImagesGenerationsEndpoint)
+				} else {
+					req, err = s.buildUpstreamRequestOpenAIPassthrough(context.Background(), c, account, []byte(`{"model":"gpt-5.4","input":"hi"}`), "upstream-secret")
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, name := range []string{"Connection", "X-Hop-Secret", "X-Codex-Turn-Metadata"} {
+					if req.Header.Get(name) != "" {
+						t.Errorf("%s must not reach upstream", name)
+					}
+				}
+				if req.Header.Get("Authorization") != "Bearer upstream-secret" {
+					t.Fatal("upstream authentication must be preserved without inbound credentials")
+				}
+				if mode == "denylist" && req.Header.Get("X-Client-Request-Id") != "keep-me" {
+					t.Fatal("unrelated client headers must survive denylist forwarding")
+				}
+			})
 		}
 	}
 }

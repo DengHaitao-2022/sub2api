@@ -998,8 +998,12 @@ func (s *OpenAIGatewayService) buildOpenAIImagesRequest(
 		}
 	}
 	denylistMode := s.isOpenAIPassthroughDenylistMode(ctx)
+	connectionHeaders := openAIPassthroughConnectionHeaders(c.Request.Header)
 	for key, values := range c.Request.Header {
 		lowerKey := strings.ToLower(strings.TrimSpace(key))
+		if connectionHeaders[lowerKey] {
+			continue
+		}
 		if denylistMode {
 			if isOpenAIPassthroughBlockedRequestHeader(lowerKey) {
 				continue

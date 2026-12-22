@@ -607,8 +607,12 @@ func (s *OpenAIGatewayService) buildUpstreamRequestOpenAIPassthrough(
 	allowTimeoutHeaders := s.isOpenAIPassthroughTimeoutHeadersAllowed()
 	denylistMode := s.isOpenAIPassthroughDenylistMode(ctx)
 	if c != nil && c.Request != nil {
+		connectionHeaders := openAIPassthroughConnectionHeaders(c.Request.Header)
 		for key, values := range c.Request.Header {
 			lower := strings.ToLower(strings.TrimSpace(key))
+			if connectionHeaders[lower] {
+				continue
+			}
 			if denylistMode {
 				if isOpenAIPassthroughBlockedRequestHeader(lower) {
 					continue
@@ -1265,8 +1269,27 @@ func (s *OpenAIGatewayService) isOpenAIPassthroughDenylistMode(ctx context.Conte
 	return s.openAIPassthroughHeaderMode(ctx) == "denylist"
 }
 
-// isOpenAIPassthroughBlockedRequestHeader 是黑名单模式下的唯一排除口。
-// 只排除跨代理物理上无法安全转发的请求头，其余客户端头一律放行。
+// openAIPassthroughConnectionHeaders finds additional hop-by-hop fields named by
+// Connection. Header keys may be non-canonical in in-process requests and tests.
+func openAIPassthroughConnectionHeaders(headers http.Header) map[string]bool {
+	blocked := make(map[string]bool)
+	for name, values := range headers {
+		if !strings.EqualFold(strings.TrimSpace(name), "Connection") {
+			continue
+		}
+		for _, value := range values {
+			for _, token := range strings.Split(value, ",") {
+				if key := strings.ToLower(strings.TrimSpace(token)); key != "" {
+					blocked[key] = true
+				}
+			}
+		}
+	}
+	return blocked
+}
+
+// isOpenAIPassthroughBlockedRequestHeader filters the fixed denylist; the forwarding
+// loops additionally filter dynamic hop-by-hop fields named by Connection.
 func isOpenAIPassthroughBlockedRequestHeader(lowerKey string) bool {
 	switch lowerKey {
 	// hop-by-hop：作用域仅限单条连接，跨代理转发会破坏分块与连接复用
