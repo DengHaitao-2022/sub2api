@@ -230,30 +230,31 @@ type SystemSettings struct {
 	GatewayAuditExcludePaths                    []string `json:"gateway_audit_exclude_paths"`
 	GatewayAuditRedactKeys                      []string `json:"gateway_audit_redact_keys"`
 	GatewayAuditRetentionDays                   int      `json:"gateway_audit_retention_days"`
-	OpenAITTFTMode                         string `json:"openai_ttft_mode"`
-	EnableFingerprintUnification           bool   `json:"enable_fingerprint_unification"`
-	EnableMetadataPassthrough              bool   `json:"enable_metadata_passthrough"`
-	EnableCCHSigning                       bool   `json:"enable_cch_signing"`
-	EnableClaudeOAuthSystemPromptInjection bool   `json:"enable_claude_oauth_system_prompt_injection"`
-	ClaudeOAuthSystemPrompt                string `json:"claude_oauth_system_prompt"`
-	ClaudeOAuthSystemPromptBlocks          string `json:"claude_oauth_system_prompt_blocks"`
-	EnableAnthropicCacheTTL1hInjection     bool   `json:"enable_anthropic_cache_ttl_1h_injection"`
-	RewriteMessageCacheControl             bool   `json:"rewrite_message_cache_control"`
-	EnableClientDatelineNormalization      bool   `json:"enable_client_dateline_normalization"`
-	AntigravityUserAgentVersion            string `json:"antigravity_user_agent_version"`
-	OpenAICodexUserAgent                   string `json:"openai_codex_user_agent"`
-	OpenAICodexClientVersion               string `json:"openai_codex_client_version"`
-	OpenAICodexClientVersionSynced         string `json:"openai_codex_client_version_synced"`
-	OpenAICodexVersionAutoSyncEnabled      bool   `json:"openai_codex_version_auto_sync_enabled"`
-	ClaudeCodeClientVersion                string `json:"claude_code_client_version"`
-	ClaudeCodeClientVersionSynced          string `json:"claude_code_client_version_synced"`
-	ClaudeCodeVersionAutoSyncEnabled       bool   `json:"claude_code_version_auto_sync_enabled"`
+	OpenAITTFTMode                              string   `json:"openai_ttft_mode"`
+	EnableFingerprintUnification                bool     `json:"enable_fingerprint_unification"`
+	EnableMetadataPassthrough                   bool     `json:"enable_metadata_passthrough"`
+	EnableCCHSigning                            bool     `json:"enable_cch_signing"`
+	EnableClaudeOAuthSystemPromptInjection      bool     `json:"enable_claude_oauth_system_prompt_injection"`
+	ClaudeOAuthSystemPrompt                     string   `json:"claude_oauth_system_prompt"`
+	ClaudeOAuthSystemPromptBlocks               string   `json:"claude_oauth_system_prompt_blocks"`
+	EnableAnthropicCacheTTL1hInjection          bool     `json:"enable_anthropic_cache_ttl_1h_injection"`
+	RewriteMessageCacheControl                  bool     `json:"rewrite_message_cache_control"`
+	EnableClientDatelineNormalization           bool     `json:"enable_client_dateline_normalization"`
+	AntigravityUserAgentVersion                 string   `json:"antigravity_user_agent_version"`
+	OpenAICodexUserAgent                        string   `json:"openai_codex_user_agent"`
+	OpenAICodexClientVersion                    string   `json:"openai_codex_client_version"`
+	OpenAICodexClientVersionSynced              string   `json:"openai_codex_client_version_synced"`
+	OpenAICodexVersionAutoSyncEnabled           bool     `json:"openai_codex_version_auto_sync_enabled"`
+	ClaudeCodeClientVersion                     string   `json:"claude_code_client_version"`
+	ClaudeCodeClientVersionSynced               string   `json:"claude_code_client_version_synced"`
+	ClaudeCodeVersionAutoSyncEnabled            bool     `json:"claude_code_version_auto_sync_enabled"`
 
 	// codex_cli_only 加固
 	MinCodexVersion                      string `json:"min_codex_version"`
 	MaxCodexVersion                      string `json:"max_codex_version"`
 	CodexCLIOnlyBlacklist                string `json:"codex_cli_only_blacklist"`
 	CodexCLIOnlyWhitelist                string `json:"codex_cli_only_whitelist"`
+	OpenAIPassthroughHeaderMode          string `json:"gateway_openai_passthrough_header_mode"`
 	CodexCLIOnlyAllowAppServerClients    bool   `json:"codex_cli_only_allow_app_server_clients"`
 	CodexCLIOnlyEngineFingerprintSignals string `json:"codex_cli_only_engine_fingerprint_signals"`
 

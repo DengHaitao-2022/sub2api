@@ -1134,6 +1134,15 @@ export default {
         securityWarning: '警告：此密钥拥有完整的管理员权限，请妥善保管。',
         usage: '使用方法：在请求头中添加 x-api-key: <your-admin-api-key>'
       },
+      passthroughHeaderMode: {
+        title: 'OpenAI 自动透传请求头',
+        description: '控制开启自动透传时，客户端请求头有多少被转发到上游',
+        label: '请求头转发模式',
+        inherit: '跟随服务端配置（默认）',
+        allowlist: '白名单 — 只转发固定的低风险请求头',
+        denylist: '黑名单 — 除逐跳、鉴权、压缩类头外全部转发',
+        hint: '需要与直连客户端保持一致时选黑名单。Authorization、Host、Content-Length、Accept-Encoding 始终不转发。'
+      },
       overloadCooldown: {
         title: '529 过载冷却',
         description: '配置上游返回 529（过载）时的账号调度暂停策略',

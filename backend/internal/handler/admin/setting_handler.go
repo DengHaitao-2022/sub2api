@@ -394,6 +394,7 @@ func (h *SettingHandler) GetSettings(c *gin.Context) {
 		MaxCodexVersion:                                        settings.MaxCodexVersion,
 		CodexCLIOnlyBlacklist:                                  settings.CodexCLIOnlyBlacklist,
 		CodexCLIOnlyWhitelist:                                  settings.CodexCLIOnlyWhitelist,
+		OpenAIPassthroughHeaderMode:                            settings.OpenAIPassthroughHeaderMode,
 		CodexCLIOnlyAllowAppServerClients:                      settings.CodexCLIOnlyAllowAppServerClients,
 		CodexCLIOnlyEngineFingerprintSignals:                   settings.CodexCLIOnlyEngineFingerprintSignals,
 		WebSearchEmulationEnabled:                              settings.WebSearchEmulationEnabled,

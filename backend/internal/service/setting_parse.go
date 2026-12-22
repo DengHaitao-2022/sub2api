@@ -260,6 +260,7 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 		SettingKeyMaxCodexVersion:                      "",
 		SettingKeyCodexCLIOnlyBlacklist:                "",
 		SettingKeyCodexCLIOnlyWhitelist:                "",
+		SettingKeyGatewayOpenAIPassthroughHeaderMode:   "",
 		SettingKeyCodexCLIOnlyAllowAppServerClients:    "false",
 		SettingKeyCodexCLIOnlyEngineFingerprintSignals: openai.DefaultEngineFingerprintSignalsJSON(),
 
@@ -994,6 +995,7 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 	result.MaxCodexVersion = settings[SettingKeyMaxCodexVersion]
 	result.CodexCLIOnlyBlacklist = settings[SettingKeyCodexCLIOnlyBlacklist]
 	result.CodexCLIOnlyWhitelist = settings[SettingKeyCodexCLIOnlyWhitelist]
+	result.OpenAIPassthroughHeaderMode = normalizeOpenAIPassthroughHeaderMode(settings[SettingKeyGatewayOpenAIPassthroughHeaderMode])
 	result.CodexCLIOnlyAllowAppServerClients = settings[SettingKeyCodexCLIOnlyAllowAppServerClients] == "true"
 	if raw := strings.TrimSpace(settings[SettingKeyCodexCLIOnlyEngineFingerprintSignals]); raw != "" {
 		result.CodexCLIOnlyEngineFingerprintSignals = raw
@@ -1438,4 +1440,17 @@ func normalizeTablePreferences(defaultPageSize int, options []int) (int, []int) 
 	}
 
 	return defaultPageSize, normalizedOptions
+}
+
+// normalizeOpenAIPassthroughHeaderMode 归一 OpenAI 透传请求头策略取值。
+// 仅接受 allowlist / denylist；其余（含空值）返回空串，表示继承静态配置。
+func normalizeOpenAIPassthroughHeaderMode(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "denylist":
+		return "denylist"
+	case "allowlist":
+		return "allowlist"
+	default:
+		return ""
+	}
 }

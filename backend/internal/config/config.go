@@ -1141,6 +1141,11 @@ type GatewayConfig struct {
 	// OpenAIPassthroughAllowTimeoutHeaders: OpenAI 透传模式是否放行客户端超时头
 	// 关闭（默认）可避免 x-stainless-timeout 等头导致上游提前断流。
 	OpenAIPassthroughAllowTimeoutHeaders bool `mapstructure:"openai_passthrough_allow_timeout_headers"`
+	// OpenAIPassthroughHeaderMode: OpenAI 透传模式的请求头策略。
+	// allowlist（默认）= 仅放行白名单内的低风险头，保持历史行为；
+	// denylist = 除 hop-by-hop / 鉴权 / 压缩 / 传输层外的客户端头全部转发，
+	// 用于需要与直连客户端请求头完全一致的场景。
+	OpenAIPassthroughHeaderMode string `mapstructure:"openai_passthrough_header_mode"`
 	// OpenAICompactModel: /responses/compact 上游使用的模型。
 	// compact 端点支持模型滞后于普通 /responses 时，可用该配置降级规避上游错误。
 	OpenAICompactModel string `mapstructure:"openai_compact_model"`
@@ -2655,6 +2660,7 @@ func setDefaults() {
 	viper.SetDefault("gateway.codex_image_generation_bridge_enabled", false)
 	viper.SetDefault("gateway.codex_video_read_bridge_enabled", false)
 	viper.SetDefault("gateway.openai_passthrough_allow_timeout_headers", false)
+	viper.SetDefault("gateway.openai_passthrough_header_mode", "allowlist")
 	viper.SetDefault("gateway.openai_compact_model", "gpt-5.5")
 	viper.SetDefault("gateway.live.max_session_duration_seconds", 3600)
 	// OpenAI Responses WebSocket（默认开启；可通过 force_http 紧急回滚）

@@ -163,6 +163,46 @@
 
         <!-- Tab: Gateway -->
         <div v-show="activeTab === 'gateway'" class="space-y-6">
+
+          <!-- OpenAI 自动透传请求头模式 -->
+          <div class="card">
+            <div
+              class="border-b border-gray-100 px-6 py-4 dark:border-dark-700"
+            >
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t("admin.settings.passthroughHeaderMode.title") }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ t("admin.settings.passthroughHeaderMode.description") }}
+              </p>
+            </div>
+            <div class="space-y-5 p-6">
+              <div>
+                <label
+                  class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  {{ t("admin.settings.passthroughHeaderMode.label") }}
+                </label>
+                <select
+                  v-model="form.gateway_openai_passthrough_header_mode"
+                  class="input"
+                >
+                  <option value="">
+                    {{ t("admin.settings.passthroughHeaderMode.inherit") }}
+                  </option>
+                  <option value="allowlist">
+                    {{ t("admin.settings.passthroughHeaderMode.allowlist") }}
+                  </option>
+                  <option value="denylist">
+                    {{ t("admin.settings.passthroughHeaderMode.denylist") }}
+                  </option>
+                </select>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  {{ t("admin.settings.passthroughHeaderMode.hint") }}
+                </p>
+              </div>
+            </div>
+          </div>
           <!-- Overload Cooldown (529) Settings -->
           <div class="card">
             <div
@@ -4404,6 +4444,46 @@
 
         <!-- Tab: Gateway — Claude Code, Scheduling -->
         <div v-show="activeTab === 'gateway'" class="space-y-6">
+
+          <!-- OpenAI 自动透传请求头模式 -->
+          <div class="card">
+            <div
+              class="border-b border-gray-100 px-6 py-4 dark:border-dark-700"
+            >
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t("admin.settings.passthroughHeaderMode.title") }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ t("admin.settings.passthroughHeaderMode.description") }}
+              </p>
+            </div>
+            <div class="space-y-5 p-6">
+              <div>
+                <label
+                  class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  {{ t("admin.settings.passthroughHeaderMode.label") }}
+                </label>
+                <select
+                  v-model="form.gateway_openai_passthrough_header_mode"
+                  class="input"
+                >
+                  <option value="">
+                    {{ t("admin.settings.passthroughHeaderMode.inherit") }}
+                  </option>
+                  <option value="allowlist">
+                    {{ t("admin.settings.passthroughHeaderMode.allowlist") }}
+                  </option>
+                  <option value="denylist">
+                    {{ t("admin.settings.passthroughHeaderMode.denylist") }}
+                  </option>
+                </select>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  {{ t("admin.settings.passthroughHeaderMode.hint") }}
+                </p>
+              </div>
+            </div>
+          </div>
           <!-- Claude Code Settings -->
           <div class="card">
             <div
@@ -10414,6 +10494,7 @@ const form = reactive<SettingsForm>({
   max_codex_version: "",
   codex_cli_only_blacklist: "",
   codex_cli_only_whitelist: "",
+  gateway_openai_passthrough_header_mode: "",
   codex_cli_only_allow_app_server_clients: false,
   codex_cli_only_engine_fingerprint_signals: "",
   // 余额、订阅到期与账号限额通知
@@ -12221,6 +12302,8 @@ async function saveSettings() {
       codex_cli_only_whitelist: serializeCodexRowsToJSON(
         codexWhitelistRows.value,
       ),
+      gateway_openai_passthrough_header_mode:
+        form.gateway_openai_passthrough_header_mode || "",
       // Payment configuration
       payment_enabled: form.payment_enabled,
       risk_control_enabled: form.risk_control_enabled,

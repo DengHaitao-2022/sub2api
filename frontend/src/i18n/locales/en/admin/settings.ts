@@ -1140,6 +1140,15 @@ export default {
         securityWarning: 'Warning: This key provides full admin access. Keep it secure.',
         usage: 'Usage: Add to request header - x-api-key: <your-admin-api-key>'
       },
+      passthroughHeaderMode: {
+        title: 'OpenAI Passthrough Request Headers',
+        description: 'Controls how many client request headers are forwarded upstream when automatic passthrough is enabled',
+        label: 'Header forwarding mode',
+        inherit: 'Follow server config (default)',
+        allowlist: 'Allowlist - forward only a fixed set of safe headers',
+        denylist: 'Denylist - forward everything except hop-by-hop, auth and compression headers',
+        hint: 'Choose Denylist to make upstream requests identical to a direct client connection. Authorization, Host, Content-Length and Accept-Encoding are always excluded.'
+      },
       overloadCooldown: {
         title: '529 Overload Cooldown',
         description: 'Configure account scheduling pause strategy when upstream returns 529 (overloaded)',

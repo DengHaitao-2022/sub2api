@@ -703,6 +703,7 @@ export interface SystemSettings {
   max_codex_version: string;
   codex_cli_only_blacklist: string;
   codex_cli_only_whitelist: string;
+  gateway_openai_passthrough_header_mode: string;
   codex_cli_only_allow_app_server_clients: boolean;
   codex_cli_only_engine_fingerprint_signals: string;
   web_search_emulation_enabled?: boolean;
@@ -1057,6 +1058,7 @@ export interface UpdateSettingsRequest {
   max_codex_version?: string;
   codex_cli_only_blacklist?: string;
   codex_cli_only_whitelist?: string;
+  gateway_openai_passthrough_header_mode?: string;
   codex_cli_only_allow_app_server_clients?: boolean;
   codex_cli_only_engine_fingerprint_signals?: string;
   // Payment configuration

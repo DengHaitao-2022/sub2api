@@ -602,12 +602,18 @@ func (s *OpenAIGatewayService) buildUpstreamRequestOpenAIPassthrough(
 	}
 	req = req.WithContext(WithHTTPUpstreamProfile(req.Context(), HTTPUpstreamProfileOpenAI))
 
-	// 透传客户端请求头（安全白名单）。
+	// 透传客户端请求头。默认走安全白名单；显式配置 denylist 时除
+	// hop-by-hop / 鉴权 / 压缩 / 传输层外的客户端头全部原样转发。
 	allowTimeoutHeaders := s.isOpenAIPassthroughTimeoutHeadersAllowed()
+	denylistMode := s.isOpenAIPassthroughDenylistMode(ctx)
 	if c != nil && c.Request != nil {
 		for key, values := range c.Request.Header {
 			lower := strings.ToLower(strings.TrimSpace(key))
-			if !isOpenAIPassthroughAllowedRequestHeader(lower, allowTimeoutHeaders) {
+			if denylistMode {
+				if isOpenAIPassthroughBlockedRequestHeader(lower) {
+					continue
+				}
+			} else if !isOpenAIPassthroughAllowedRequestHeader(lower, allowTimeoutHeaders) {
 				continue
 			}
 			for _, v := range values {
@@ -1237,6 +1243,52 @@ func isOpenAIPassthroughTimeoutHeader(lowerKey string) bool {
 
 func (s *OpenAIGatewayService) isOpenAIPassthroughTimeoutHeadersAllowed() bool {
 	return s != nil && s.cfg != nil && s.cfg.Gateway.OpenAIPassthroughAllowTimeoutHeaders
+}
+
+// openAIPassthroughHeaderMode 解析当前生效的透传请求头策略。
+// 优先级：后台「系统设置」> 静态配置（gateway.openai_passthrough_header_mode）。
+func (s *OpenAIGatewayService) openAIPassthroughHeaderMode(ctx context.Context) string {
+	if s != nil && s.settingService != nil {
+		if mode := s.settingService.GetOpenAIPassthroughHeaderMode(ctx); mode != "" {
+			return mode
+		}
+	}
+	if s != nil && s.cfg != nil {
+		return normalizeOpenAIPassthroughHeaderMode(s.cfg.Gateway.OpenAIPassthroughHeaderMode)
+	}
+	return ""
+}
+
+// isOpenAIPassthroughDenylistMode 报告透传是否使用黑名单（全量转发）策略。
+// 只有显式配置 denylist 才启用，其余一律回退白名单，保证升级后行为不变。
+func (s *OpenAIGatewayService) isOpenAIPassthroughDenylistMode(ctx context.Context) bool {
+	return s.openAIPassthroughHeaderMode(ctx) == "denylist"
+}
+
+// isOpenAIPassthroughBlockedRequestHeader 是黑名单模式下的唯一排除口。
+// 只排除跨代理物理上无法安全转发的请求头，其余客户端头一律放行。
+func isOpenAIPassthroughBlockedRequestHeader(lowerKey string) bool {
+	switch lowerKey {
+	// hop-by-hop：作用域仅限单条连接，跨代理转发会破坏分块与连接复用
+	case "connection", "transfer-encoding", "keep-alive",
+		"proxy-connection", "upgrade", "te", "trailer":
+		return true
+	// 入站鉴权与凭据泄露
+	case "authorization", "x-api-key", "x-goog-api-key",
+		"cookie", "proxy-authorization":
+		return true
+	// 压缩由 Go http client 协商；透传 zstd 会让 SSE/usage 解析拿到无法解码的响应体
+	case "accept-encoding":
+		return true
+	// 由 HTTP 库管理
+	case "host", "content-length":
+		return true
+	// 防伪造来源
+	case "x-forwarded-for", "x-real-ip", "forwarded",
+		"x-forwarded-host", "x-forwarded-proto":
+		return true
+	}
+	return false
 }
 
 func collectOpenAIPassthroughTimeoutHeaders(h http.Header) []string {

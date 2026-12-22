@@ -879,7 +879,7 @@ func (s *SettingService) IsBackendModeEnabled(ctx context.Context) bool {
 type gatewayForwardingSettingsResult struct {
 	audit, fp, mp, cch, claudeOAuthSystemPromptInjection, cacheTTL1h, rewriteMessageCacheControl, clientDatelineNormalization bool
 	claudeOAuthSystemPrompt, claudeOAuthSystemPromptBlocks                                                                    string
-	openAITTFTMode                                                                        string
+	openAITTFTMode                                                                                                            string
 }
 
 func (s *SettingService) getGatewayForwardingSettingsCached(ctx context.Context) gatewayForwardingSettingsResult {
@@ -1462,4 +1462,35 @@ func (s *SettingService) SetOpenAIQuotaAutoPauseSettings(settings OpsOpenAIAccou
 		settings:  settings,
 		expiresAt: time.Now().Add(openAIQuotaAutoPauseSettingsCacheTTL).UnixNano(),
 	})
+}
+
+const openaiPassthroughHeaderModeCacheTTL = 30 * time.Second
+
+type cachedOpenAIPassthroughHeaderMode struct {
+	value     string
+	expiresAt int64
+}
+
+// GetOpenAIPassthroughHeaderMode 返回后台「系统设置」配置的 OpenAI 透传请求头策略。
+// 返回空串表示后台未配置，调用方应回退到静态配置项。
+func (s *SettingService) GetOpenAIPassthroughHeaderMode(ctx context.Context) string {
+	if s == nil || s.settingRepo == nil {
+		return ""
+	}
+	if cached, ok := s.openaiPassthroughHeaderModeCache.Load().(*cachedOpenAIPassthroughHeaderMode); ok && cached != nil {
+		if time.Now().UnixNano() < cached.expiresAt {
+			return cached.value
+		}
+	}
+	dbCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+	defer cancel()
+	mode := ""
+	if v, err := s.settingRepo.GetValue(dbCtx, SettingKeyGatewayOpenAIPassthroughHeaderMode); err == nil {
+		mode = normalizeOpenAIPassthroughHeaderMode(v)
+	}
+	s.openaiPassthroughHeaderModeCache.Store(&cachedOpenAIPassthroughHeaderMode{
+		value:     mode,
+		expiresAt: time.Now().Add(openaiPassthroughHeaderModeCacheTTL).UnixNano(),
+	})
+	return mode
 }

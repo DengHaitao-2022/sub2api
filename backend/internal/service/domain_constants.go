@@ -643,6 +643,8 @@ const (
 	SettingKeyCodexCLIOnlyBlacklist = "codex_cli_only_blacklist"
 	// SettingKeyCodexCLIOnlyWhitelist codex_cli_only 全局白名单（[]AllowedClientEntry JSON，双因子 AND allow）。
 	SettingKeyCodexCLIOnlyWhitelist = "codex_cli_only_whitelist"
+	// SettingKeyGatewayOpenAIPassthroughHeaderMode OpenAI 自动透传的请求头策略（allowlist / denylist；空=继承静态配置）。
+	SettingKeyGatewayOpenAIPassthroughHeaderMode = "gateway_openai_passthrough_header_mode"
 	// SettingKeyCodexCLIOnlyAllowAppServerClients App Server 开关：对未列名客户端开闸（默认 false；仅显式 "true" 开）。
 	SettingKeyCodexCLIOnlyAllowAppServerClients = "codex_cli_only_allow_app_server_clients"
 	// SettingKeyCodexCLIOnlyAllowBodyEngineFingerprint 引擎门 body 通道开关：接受 client_metadata 引擎指纹（默认 false；仅显式 "true" 开）。(已废弃，迁移并入信号列表)
