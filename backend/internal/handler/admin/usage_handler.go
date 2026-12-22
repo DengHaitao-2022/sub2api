@@ -221,7 +221,9 @@ func (h *UsageHandler) List(c *gin.Context) {
 	}
 
 	auditByRequest := h.lookupAuditForUsage(c.Request.Context(), records)
-	response.Paginated(c, adminUsageLogResponses(c, records, auditByRequest), result.Total, page, pageSize)
+	data := response.NewPaginatedData(adminUsageLogResponses(c, records, auditByRequest), result.Total, page, pageSize)
+	data.TotalIsLowerBound = result.TotalIsLowerBound
+	response.Success(c, data)
 }
 
 func (h *UsageHandler) lookupAuditForUsage(ctx context.Context, records []service.UsageLog) map[service.GatewayAuditRequestKey]*service.GatewayAuditIndex {
