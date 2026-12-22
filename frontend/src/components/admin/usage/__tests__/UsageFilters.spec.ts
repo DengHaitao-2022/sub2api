@@ -119,6 +119,25 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
+describe('UsageFilters — mode filter contracts', () => {
+  it.each([
+    ['usage', true, true, true],
+    ['ranking', true, true, true],
+    ['cleanup', true, true, false],
+    ['audit', false, false, false],
+    ['errors', false, false, false],
+  ] as const)('shows supported filters in %s mode', async (mode, requestType, billingType, compaction) => {
+    const wrapper = mountFilters()
+    await wrapper.setProps({ mode })
+    await flushPromises()
+    const labels = wrapper.findAll('label').map(label => label.text())
+    expect(labels.includes('Type')).toBe(requestType)
+    expect(labels.includes('Billing Type')).toBe(billingType)
+    expect(labels.includes('Request Kind')).toBe(compaction)
+    wrapper.unmount()
+  })
+})
+
 describe('UsageFilters — user search dropdown', () => {
   beforeEach(() => {
     vi.useFakeTimers()
